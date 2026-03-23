@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Teleprompter" />
+  <title>Teleprompter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TELA DE EDIÇÃO ── */
+    #edit-screen {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    #edit-screen h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+    }
+
+    textarea {
+      flex: 1;
+      background: #111;
+      color: #fff;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 17px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+
+    textarea::placeholder { color: #555; }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-row label {
+      font-size: 14px;
+      color: #aaa;
+      min-width: 100px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: #f90;
+      height: 4px;
+    }
+
+    .control-row span {
+      font-size: 14px;
+      color: #fff;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .btn-start {
+      background: #f90;
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      width: 100%;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── TELA DO TELEPROMPTER ── */
+    #prompt-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #000;
+    }
+
+    #scroll-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #scroll-text {
+      padding: 40px 24px 60vh;
+      line-height: 1.7;
+      color: #fff;
+      white-space: pre-wrap;
+      word-break: break-word;
+      will-change: transform;
+    }
+
+    #toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(0,0,0,0.85);
+      border-top: 1px solid #222;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: #222;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 22px;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon.active { background: #f90; color: #000; }
+
+    .btn-stop {
+      background: #c00;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 14px;
+      height: 48px;
+      cursor: pointer;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<!-- TELA 1: EDIÇÃO -->
+<div id="edit-screen">
+  <h1>🎬 Teleprompter</h1>
+
+  <textarea id="script" placeholder="Cole ou digite seu texto aqui..."></textarea>
+
+  <div class="controls">
+    <div class="control-row">
+      <label>Velocidade</label>
+      <input type="range" id="speed" min="1" max="10" value="4" />
+      <span id="speed-val">4</span>
+    </div>
+    <div class="control-row">
+      <label>Tamanho da letra</label>
+      <input type="range" id="fontsize" min="20" max="60" value="34" />
+      <span id="font-val">34px</span>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startPrompter()">▶ INICIAR</button>
+</div>
+
+<!-- TELA 2: TELEPROMPTER -->
+<div id="prompt-screen">
+  <div id="scroll-container">
+    <div id="scroll-text"></div>
+  </div>
+
+  <div id="toolbar">
+    <button class="btn-stop" onclick="stopPrompter()">✕ Editar</button>
+
+    <div class="slider-group">
+      <input type="range" id="speed-live" min="1" max="10" value="4" oninput="updateSpeedLive(this.value)" />
+      <div class="slider-labels"><span>Devagar</span><span>Rápido</span></div>
+    </div>
+
+    <button class="btn-icon" id="btn-play" onclick="togglePlay()">⏸</button>
+  </div>
+</div>
+
+<script>
+  let scrollY = 0;
+  let animFrame = null;
+  let isPlaying = false;
+  let speed = 4;
+
+  // Sliders na tela de edição
+  document.getElementById('speed').addEventListener('input', function() {
+    speed = +this.value;
+    document.getElementById('speed-val').textContent = this.value;
+  });
+
+  document.getElementById('fontsize').addEventListener('input', function() {
+    document.getElementById('font-val').textContent = this.value + 'px';
+  });
+
+  function startPrompter() {
+    const text = document.getElementById('script').value.trim();
+    if (!text) { alert('Digite o texto primeiro!'); return; }
+
+    const fontSize = document.getElementById('fontsize').value;
+    speed = +document.getElementById('speed').value;
+
+    const scrollText = document.getElementById('scroll-text');
+    scrollText.style.fontSize = fontSize + 'px';
+    scrollText.textContent = text;
+
+    document.getElementById('speed-live').value = speed;
+
+    scrollY = 0;
+    scrollText.style.transform = 'translateY(0px)';
+
+    document.getElementById('edit-screen').style.display = 'none';
+    document.getElementById('prompt-screen').style.display = 'flex';
+
+    // Tela cheia no iOS
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    isPlaying = true;
+    document.getElementById('btn-play').textContent = '⏸';
+    startScroll();
+  }
+
+  function startScroll() {
+    cancelAnimationFrame(animFrame);
+    const text = document.getElementById('scroll-text');
+    const container = document.getElementById('scroll-container');
+
+    function step() {
+      if (!isPlaying) return;
+      const maxScroll = text.scrollHeight - container.clientHeight;
+      scrollY += speed * 0.4;
+      if (scrollY >= maxScroll) {
+        scrollY = maxScroll;
+        isPlaying = false;
+        document.getElementById('btn-play').textContent = '↺';
+        return;
+      }
+      text.style.transform = `translateY(-${scrollY}px)`;
+      animFrame = requestAnimationFrame(step);
+    }
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function togglePlay() {
+    const btn = document.getElementById('btn-play');
+    const text = document.getElementById('scroll-text');
+    const container = document.getElementById('scroll-container');
+    const maxScroll = text.scrollHeight - container.clientHeight;
+
+    if (scrollY >= maxScroll) {
+      // Reiniciar
+      scrollY = 0;
+      text.style.transform = 'translateY(0px)';
+      isPlaying = true;
+      btn.textContent = '⏸';
+      startScroll();
+      return;
+    }
+
+    isPlaying = !isPlaying;
+    btn.textContent = isPlaying ? '⏸' : '▶';
+    if (isPlaying) startScroll();
+  }
+
+  function updateSpeedLive(val) {
+    speed = +val;
+  }
+
+  function stopPrompter() {
+    cancelAnimationFrame(animFrame);
+    isPlaying = false;
+    document.getElementById('prompt-screen').style.display = 'none';
+    document.getElementById('edit-screen').style.display = 'flex';
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+</script>
+
+</body>
+</html>
