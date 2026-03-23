@@ -16,24 +16,18 @@
       font-family: -apple-system, sans-serif;
       height: 100dvh;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
     /* ── TELA DE EDIÇÃO ── */
     #edit-screen {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100dvh;
       padding: 20px;
       gap: 16px;
     }
 
-    #edit-screen h1 {
-      font-size: 20px;
-      font-weight: 600;
-      text-align: center;
-    }
+    #edit-screen h1 { font-size: 20px; font-weight: 600; text-align: center; }
 
     textarea {
       flex: 1;
@@ -52,73 +46,13 @@
 
     .controls { display: flex; flex-direction: column; gap: 12px; }
 
-    .control-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .control-row { display: flex; align-items: center; gap: 12px; }
 
-    .control-row label {
-      font-size: 14px;
-      color: #aaa;
-      min-width: 110px;
-    }
+    .control-row label { font-size: 14px; color: #aaa; min-width: 110px; }
 
-    input[type="range"] {
-      flex: 1;
-      accent-color: #f90;
-      height: 4px;
-    }
+    input[type="range"] { flex: 1; accent-color: #f90; height: 4px; }
 
-    .control-row span {
-      font-size: 14px;
-      color: #fff;
-      min-width: 36px;
-      text-align: right;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #111;
-      border-radius: 12px;
-      padding: 12px 16px;
-    }
-
-    .toggle-row label { font-size: 15px; color: #ddd; }
-
-    .toggle {
-      position: relative;
-      width: 48px;
-      height: 28px;
-    }
-
-    .toggle input { opacity: 0; width: 0; height: 0; }
-
-    .toggle-slider {
-      position: absolute;
-      inset: 0;
-      background: #333;
-      border-radius: 28px;
-      cursor: pointer;
-      transition: .3s;
-    }
-
-    .toggle-slider:before {
-      content: "";
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      left: 3px;
-      top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: .3s;
-    }
-
-    .toggle input:checked + .toggle-slider { background: #f90; }
-    .toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
+    .control-row span { font-size: 14px; color: #fff; min-width: 40px; text-align: right; }
 
     .btn-start {
       background: #f90;
@@ -132,158 +66,153 @@
       cursor: pointer;
     }
 
-    /* ── TELA DO TELEPROMPTER ── */
+    /* ── TELA DE GRAVAÇÃO ── */
     #prompt-screen {
       display: none;
-      flex-direction: column;
-      height: 100%;
+      position: fixed;
+      inset: 0;
       background: #000;
-      position: relative;
     }
 
-    #scroll-container {
-      flex: 1;
+    /* Câmera ocupa tela toda */
+    #cam-live {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    /* Texto sobre a câmera */
+    #text-overlay {
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-      position: relative;
+      z-index: 5;
+      /* gradiente escuro embaixo para o texto ser legível */
+      background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%);
     }
 
     #scroll-text {
-      padding: 40px 24px 60vh;
+      padding: 50px 20px 180px;
       line-height: 1.7;
       color: #fff;
       white-space: pre-wrap;
       word-break: break-word;
       will-change: transform;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8);
     }
 
-    /* Camera preview (canto superior direito) */
-    #cam-preview {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 90px;
-      height: 120px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 2px solid #333;
-      z-index: 10;
-      display: none;
-      transform: scaleX(-1); /* espelha para preview natural */
-    }
-
-    /* Indicador de gravação */
+    /* Indicador REC */
     #rec-indicator {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      display: none;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0,0,0,0.6);
-      padding: 4px 10px;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 12px;
       border-radius: 20px;
-      z-index: 10;
     }
 
     #rec-dot {
-      width: 10px;
-      height: 10px;
+      width: 10px; height: 10px;
       background: red;
       border-radius: 50%;
       animation: blink 1s infinite;
     }
 
-    @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
 
-    #rec-indicator span { font-size: 13px; font-weight: 700; color: #fff; }
+    #rec-indicator span { font-size: 13px; font-weight: 700; }
 
+    /* Toolbar inferior */
     #toolbar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      background: rgba(0,0,0,0.85);
-      border-top: 1px solid #222;
-      gap: 8px;
+      padding: 10px 16px 28px;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+      gap: 10px;
     }
 
     .btn-icon {
-      background: #222;
+      background: rgba(255,255,255,0.15);
       border: none;
       border-radius: 10px;
       color: #fff;
       font-size: 22px;
-      width: 48px;
-      height: 48px;
+      width: 50px; height: 50px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      backdrop-filter: blur(4px);
     }
 
-    .btn-icon.active { background: #f90; color: #000; }
-    .btn-icon.rec { background: #c00; }
-
     .btn-stop {
-      background: #333;
+      background: #c00;
       border: none;
       border-radius: 10px;
       color: #fff;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      padding: 0 14px;
-      height: 48px;
+      padding: 0 16px;
+      height: 50px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .slider-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
+    .slider-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255,255,255,0.5); }
 
-    .slider-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #666;
-    }
-
-    /* ── TELA DE DOWNLOAD ── */
+    /* ── TELA DE SALVAR ── */
     #save-screen {
       display: none;
       flex-direction: column;
+      height: 100dvh;
+      background: #000;
+      padding: 24px 20px;
+      gap: 16px;
       align-items: center;
       justify-content: center;
-      height: 100%;
-      padding: 30px;
-      gap: 20px;
-      text-align: center;
     }
 
-    #save-screen h2 { font-size: 22px; }
-    #save-screen p { color: #aaa; font-size: 15px; line-height: 1.5; }
+    #save-screen h2 { font-size: 22px; text-align: center; }
 
     #video-result {
       width: 100%;
-      max-height: 40vh;
-      border-radius: 12px;
+      max-height: 45vh;
+      border-radius: 14px;
       background: #111;
     }
 
     .btn-save {
+      display: block;
       background: #f90;
       color: #000;
       border: none;
       border-radius: 14px;
-      padding: 16px 32px;
+      padding: 16px;
       font-size: 18px;
       font-weight: 700;
-      cursor: pointer;
       width: 100%;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .save-tip {
+      font-size: 13px;
+      color: #888;
+      text-align: center;
+      line-height: 1.5;
     }
 
     .btn-novo {
@@ -291,7 +220,7 @@
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 14px 32px;
+      padding: 14px;
       font-size: 16px;
       cursor: pointer;
       width: 100%;
@@ -303,9 +232,7 @@
 <!-- TELA 1: EDIÇÃO -->
 <div id="edit-screen">
   <h1>🎬 Teleprompter</h1>
-
   <textarea id="script" placeholder="Cole ou digite seu texto aqui..."></textarea>
-
   <div class="controls">
     <div class="control-row">
       <label>Velocidade</label>
@@ -317,34 +244,29 @@
       <input type="range" id="fontsize" min="20" max="60" value="34" oninput="document.getElementById('font-val').textContent=this.value+'px'" />
       <span id="font-val">34px</span>
     </div>
-    <div class="toggle-row">
-      <label>Gravar vídeo</label>
-      <label class="toggle">
-        <input type="checkbox" id="rec-toggle" checked />
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
   </div>
-
-  <button class="btn-start" onclick="startPrompter()">▶ INICIAR</button>
+  <button class="btn-start" onclick="startPrompter()">▶ INICIAR E GRAVAR</button>
 </div>
 
-<!-- TELA 2: TELEPROMPTER -->
+<!-- TELA 2: GRAVAÇÃO (câmera + texto) -->
 <div id="prompt-screen">
-  <div id="scroll-container">
-    <video id="cam-preview" autoplay muted playsinline></video>
-    <div id="rec-indicator"><div id="rec-dot"></div><span>REC</span></div>
+  <video id="cam-live" autoplay muted playsinline></video>
+
+  <div id="text-overlay">
     <div id="scroll-text"></div>
+  </div>
+
+  <div id="rec-indicator">
+    <div id="rec-dot"></div>
+    <span>REC</span>
   </div>
 
   <div id="toolbar">
     <button class="btn-stop" onclick="stopAll()">■ Parar</button>
-
     <div class="slider-group">
       <input type="range" id="speed-live" min="1" max="10" value="4" oninput="speed=+this.value" />
       <div class="slider-labels"><span>Devagar</span><span>Rápido</span></div>
     </div>
-
     <button class="btn-icon" id="btn-play" onclick="togglePlay()">⏸</button>
   </div>
 </div>
@@ -353,7 +275,8 @@
 <div id="save-screen">
   <h2>Gravação pronta!</h2>
   <video id="video-result" controls playsinline></video>
-  <p>No iPhone: pressione e segure o vídeo acima → <strong>"Salvar vídeo"</strong></p>
+  <a id="btn-download" class="btn-save" download="gravacao.mp4">⬇ Salvar no iPhone</a>
+  <p class="save-tip">Se o botão não funcionar: pressione e segure o vídeo → "Salvar vídeo"</p>
   <button class="btn-novo" onclick="resetApp()">+ Nova gravação</button>
 </div>
 
@@ -365,50 +288,41 @@
   let mediaRecorder = null;
   let recordedChunks = [];
   let camStream = null;
-  let withRecording = false;
 
   async function startPrompter() {
     const text = document.getElementById('script').value.trim();
     if (!text) { alert('Digite o texto primeiro!'); return; }
 
-    withRecording = document.getElementById('rec-toggle').checked;
     const fontSize = document.getElementById('fontsize').value;
     speed = +document.getElementById('speed').value;
 
-    // Pede acesso à câmera se gravação ligada
-    if (withRecording) {
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: true
-        });
-      } catch (e) {
-        alert('Não foi possível acessar a câmera. Verifique as permissões e tente novamente.');
-        return;
-      }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: true
+      });
+    } catch (e) {
+      alert('Não foi possível acessar a câmera. Verifique as permissões nas configurações do iPhone.');
+      return;
     }
+
+    // Liga câmera no fundo
+    const camLive = document.getElementById('cam-live');
+    camLive.srcObject = camStream;
 
     // Configura texto
     const scrollText = document.getElementById('scroll-text');
     scrollText.style.fontSize = fontSize + 'px';
     scrollText.textContent = text;
     document.getElementById('speed-live').value = speed;
-
     scrollY = 0;
     scrollText.style.transform = 'translateY(0px)';
 
-    // Mostra tela do prompter
+    // Mostra tela
     document.getElementById('edit-screen').style.display = 'none';
-    document.getElementById('prompt-screen').style.display = 'flex';
+    document.getElementById('prompt-screen').style.display = 'block';
 
-    // Liga câmera no preview
-    if (withRecording && camStream) {
-      const preview = document.getElementById('cam-preview');
-      preview.srcObject = camStream;
-      preview.style.display = 'block';
-      document.getElementById('rec-indicator').style.display = 'flex';
-      startRecording();
-    }
+    startRecording();
 
     isPlaying = true;
     document.getElementById('btn-play').textContent = '⏸';
@@ -417,30 +331,31 @@
 
   function startRecording() {
     recordedChunks = [];
-    const mimeType = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    const types = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=h264', 'video/webm'];
+    const mimeType = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
     try {
       mediaRecorder = new MediaRecorder(camStream, mimeType ? { mimeType } : {});
     } catch(e) {
       mediaRecorder = new MediaRecorder(camStream);
     }
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-    mediaRecorder.start(100);
+    mediaRecorder.start(200);
   }
 
   function startScroll() {
     cancelAnimationFrame(animFrame);
     const text = document.getElementById('scroll-text');
-    const container = document.getElementById('scroll-container');
+    const overlay = document.getElementById('text-overlay');
 
     function step() {
       if (!isPlaying) return;
-      const maxScroll = text.scrollHeight - container.clientHeight;
+      const maxScroll = text.scrollHeight - overlay.clientHeight;
       scrollY += speed * 0.4;
       if (scrollY >= maxScroll) {
         scrollY = maxScroll;
         text.style.transform = `translateY(-${scrollY}px)`;
-        document.getElementById('btn-play').textContent = '↺';
         isPlaying = false;
+        document.getElementById('btn-play').textContent = '↺';
         return;
       }
       text.style.transform = `translateY(-${scrollY}px)`;
@@ -452,8 +367,8 @@
   function togglePlay() {
     const btn = document.getElementById('btn-play');
     const text = document.getElementById('scroll-text');
-    const container = document.getElementById('scroll-container');
-    const maxScroll = text.scrollHeight - container.clientHeight;
+    const overlay = document.getElementById('text-overlay');
+    const maxScroll = text.scrollHeight - overlay.clientHeight;
 
     if (scrollY >= maxScroll) {
       scrollY = 0;
@@ -473,7 +388,7 @@
     cancelAnimationFrame(animFrame);
     isPlaying = false;
 
-    if (withRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       mediaRecorder.onstop = finishRecording;
       mediaRecorder.stop();
     } else {
@@ -482,15 +397,21 @@
   }
 
   function finishRecording() {
-    // Para a câmera
     if (camStream) camStream.getTracks().forEach(t => t.stop());
 
     const mimeType = recordedChunks[0]?.type || 'video/mp4';
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
     const blob = new Blob(recordedChunks, { type: mimeType });
     const url = URL.createObjectURL(blob);
 
+    // Vídeo para preview
     const videoEl = document.getElementById('video-result');
     videoEl.src = url;
+
+    // Botão de download
+    const btnDownload = document.getElementById('btn-download');
+    btnDownload.href = url;
+    btnDownload.download = `gravacao.${ext}`;
 
     document.getElementById('prompt-screen').style.display = 'none';
     document.getElementById('save-screen').style.display = 'flex';
@@ -498,8 +419,6 @@
 
   function resetToEdit() {
     if (camStream) camStream.getTracks().forEach(t => t.stop());
-    document.getElementById('cam-preview').style.display = 'none';
-    document.getElementById('rec-indicator').style.display = 'none';
     document.getElementById('prompt-screen').style.display = 'none';
     document.getElementById('edit-screen').style.display = 'flex';
   }
