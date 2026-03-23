@@ -32,7 +32,6 @@
     #edit-screen h1 {
       font-size: 20px;
       font-weight: 600;
-      color: #fff;
       text-align: center;
     }
 
@@ -51,11 +50,7 @@
 
     textarea::placeholder { color: #555; }
 
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .controls { display: flex; flex-direction: column; gap: 12px; }
 
     .control-row {
       display: flex;
@@ -66,7 +61,7 @@
     .control-row label {
       font-size: 14px;
       color: #aaa;
-      min-width: 100px;
+      min-width: 110px;
     }
 
     input[type="range"] {
@@ -82,6 +77,49 @@
       text-align: right;
     }
 
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111;
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .toggle-row label { font-size: 15px; color: #ddd; }
+
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 28px;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #333;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    .toggle-slider:before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .3s;
+    }
+
+    .toggle input:checked + .toggle-slider { background: #f90; }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(20px); }
+
     .btn-start {
       background: #f90;
       color: #000;
@@ -92,7 +130,6 @@
       font-weight: 700;
       width: 100%;
       cursor: pointer;
-      letter-spacing: 0.5px;
     }
 
     /* ── TELA DO TELEPROMPTER ── */
@@ -101,6 +138,7 @@
       flex-direction: column;
       height: 100%;
       background: #000;
+      position: relative;
     }
 
     #scroll-container {
@@ -117,6 +155,47 @@
       word-break: break-word;
       will-change: transform;
     }
+
+    /* Camera preview (canto superior direito) */
+    #cam-preview {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 90px;
+      height: 120px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #333;
+      z-index: 10;
+      display: none;
+      transform: scaleX(-1); /* espelha para preview natural */
+    }
+
+    /* Indicador de gravação */
+    #rec-indicator {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 10;
+    }
+
+    #rec-dot {
+      width: 10px;
+      height: 10px;
+      background: red;
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
+
+    #rec-indicator span { font-size: 13px; font-weight: 700; color: #fff; }
 
     #toolbar {
       display: flex;
@@ -140,12 +219,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .btn-icon.active { background: #f90; color: #000; }
+    .btn-icon.rec { background: #c00; }
 
     .btn-stop {
-      background: #c00;
+      background: #333;
       border: none;
       border-radius: 10px;
       color: #fff;
@@ -154,6 +235,7 @@
       padding: 0 14px;
       height: 48px;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .slider-group {
@@ -163,15 +245,56 @@
       flex: 1;
     }
 
-    .slider-group input[type="range"] {
-      width: 100%;
-    }
-
     .slider-labels {
       display: flex;
       justify-content: space-between;
       font-size: 10px;
       color: #666;
+    }
+
+    /* ── TELA DE DOWNLOAD ── */
+    #save-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 30px;
+      gap: 20px;
+      text-align: center;
+    }
+
+    #save-screen h2 { font-size: 22px; }
+    #save-screen p { color: #aaa; font-size: 15px; line-height: 1.5; }
+
+    #video-result {
+      width: 100%;
+      max-height: 40vh;
+      border-radius: 12px;
+      background: #111;
+    }
+
+    .btn-save {
+      background: #f90;
+      color: #000;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-novo {
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 32px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
     }
   </style>
 </head>
@@ -186,13 +309,20 @@
   <div class="controls">
     <div class="control-row">
       <label>Velocidade</label>
-      <input type="range" id="speed" min="1" max="10" value="4" />
+      <input type="range" id="speed" min="1" max="10" value="4" oninput="document.getElementById('speed-val').textContent=this.value" />
       <span id="speed-val">4</span>
     </div>
     <div class="control-row">
       <label>Tamanho da letra</label>
-      <input type="range" id="fontsize" min="20" max="60" value="34" />
+      <input type="range" id="fontsize" min="20" max="60" value="34" oninput="document.getElementById('font-val').textContent=this.value+'px'" />
       <span id="font-val">34px</span>
+    </div>
+    <div class="toggle-row">
+      <label>Gravar vídeo</label>
+      <label class="toggle">
+        <input type="checkbox" id="rec-toggle" checked />
+        <span class="toggle-slider"></span>
+      </label>
     </div>
   </div>
 
@@ -202,14 +332,16 @@
 <!-- TELA 2: TELEPROMPTER -->
 <div id="prompt-screen">
   <div id="scroll-container">
+    <video id="cam-preview" autoplay muted playsinline></video>
+    <div id="rec-indicator"><div id="rec-dot"></div><span>REC</span></div>
     <div id="scroll-text"></div>
   </div>
 
   <div id="toolbar">
-    <button class="btn-stop" onclick="stopPrompter()">✕ Editar</button>
+    <button class="btn-stop" onclick="stopAll()">■ Parar</button>
 
     <div class="slider-group">
-      <input type="range" id="speed-live" min="1" max="10" value="4" oninput="updateSpeedLive(this.value)" />
+      <input type="range" id="speed-live" min="1" max="10" value="4" oninput="speed=+this.value" />
       <div class="slider-labels"><span>Devagar</span><span>Rápido</span></div>
     </div>
 
@@ -217,49 +349,82 @@
   </div>
 </div>
 
+<!-- TELA 3: SALVAR -->
+<div id="save-screen">
+  <h2>Gravação pronta!</h2>
+  <video id="video-result" controls playsinline></video>
+  <p>No iPhone: pressione e segure o vídeo acima → <strong>"Salvar vídeo"</strong></p>
+  <button class="btn-novo" onclick="resetApp()">+ Nova gravação</button>
+</div>
+
 <script>
   let scrollY = 0;
   let animFrame = null;
   let isPlaying = false;
   let speed = 4;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let camStream = null;
+  let withRecording = false;
 
-  // Sliders na tela de edição
-  document.getElementById('speed').addEventListener('input', function() {
-    speed = +this.value;
-    document.getElementById('speed-val').textContent = this.value;
-  });
-
-  document.getElementById('fontsize').addEventListener('input', function() {
-    document.getElementById('font-val').textContent = this.value + 'px';
-  });
-
-  function startPrompter() {
+  async function startPrompter() {
     const text = document.getElementById('script').value.trim();
     if (!text) { alert('Digite o texto primeiro!'); return; }
 
+    withRecording = document.getElementById('rec-toggle').checked;
     const fontSize = document.getElementById('fontsize').value;
     speed = +document.getElementById('speed').value;
 
+    // Pede acesso à câmera se gravação ligada
+    if (withRecording) {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+      } catch (e) {
+        alert('Não foi possível acessar a câmera. Verifique as permissões e tente novamente.');
+        return;
+      }
+    }
+
+    // Configura texto
     const scrollText = document.getElementById('scroll-text');
     scrollText.style.fontSize = fontSize + 'px';
     scrollText.textContent = text;
-
     document.getElementById('speed-live').value = speed;
 
     scrollY = 0;
     scrollText.style.transform = 'translateY(0px)';
 
+    // Mostra tela do prompter
     document.getElementById('edit-screen').style.display = 'none';
     document.getElementById('prompt-screen').style.display = 'flex';
 
-    // Tela cheia no iOS
-    if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(() => {});
+    // Liga câmera no preview
+    if (withRecording && camStream) {
+      const preview = document.getElementById('cam-preview');
+      preview.srcObject = camStream;
+      preview.style.display = 'block';
+      document.getElementById('rec-indicator').style.display = 'flex';
+      startRecording();
     }
 
     isPlaying = true;
     document.getElementById('btn-play').textContent = '⏸';
     startScroll();
+  }
+
+  function startRecording() {
+    recordedChunks = [];
+    const mimeType = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    try {
+      mediaRecorder = new MediaRecorder(camStream, mimeType ? { mimeType } : {});
+    } catch(e) {
+      mediaRecorder = new MediaRecorder(camStream);
+    }
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.start(100);
   }
 
   function startScroll() {
@@ -273,8 +438,9 @@
       scrollY += speed * 0.4;
       if (scrollY >= maxScroll) {
         scrollY = maxScroll;
-        isPlaying = false;
+        text.style.transform = `translateY(-${scrollY}px)`;
         document.getElementById('btn-play').textContent = '↺';
+        isPlaying = false;
         return;
       }
       text.style.transform = `translateY(-${scrollY}px)`;
@@ -290,7 +456,6 @@
     const maxScroll = text.scrollHeight - container.clientHeight;
 
     if (scrollY >= maxScroll) {
-      // Reiniciar
       scrollY = 0;
       text.style.transform = 'translateY(0px)';
       isPlaying = true;
@@ -304,16 +469,46 @@
     if (isPlaying) startScroll();
   }
 
-  function updateSpeedLive(val) {
-    speed = +val;
-  }
-
-  function stopPrompter() {
+  function stopAll() {
     cancelAnimationFrame(animFrame);
     isPlaying = false;
+
+    if (withRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.onstop = finishRecording;
+      mediaRecorder.stop();
+    } else {
+      resetToEdit();
+    }
+  }
+
+  function finishRecording() {
+    // Para a câmera
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+
+    const mimeType = recordedChunks[0]?.type || 'video/mp4';
+    const blob = new Blob(recordedChunks, { type: mimeType });
+    const url = URL.createObjectURL(blob);
+
+    const videoEl = document.getElementById('video-result');
+    videoEl.src = url;
+
+    document.getElementById('prompt-screen').style.display = 'none';
+    document.getElementById('save-screen').style.display = 'flex';
+  }
+
+  function resetToEdit() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    document.getElementById('cam-preview').style.display = 'none';
+    document.getElementById('rec-indicator').style.display = 'none';
     document.getElementById('prompt-screen').style.display = 'none';
     document.getElementById('edit-screen').style.display = 'flex';
-    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+
+  function resetApp() {
+    document.getElementById('save-screen').style.display = 'none';
+    document.getElementById('edit-screen').style.display = 'flex';
+    recordedChunks = [];
+    camStream = null;
   }
 </script>
 
